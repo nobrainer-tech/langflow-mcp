@@ -82,7 +82,7 @@ npm run dev:http                                # HTTP server with reload (MCP_M
 - **Recovery:** re-run the failed job on the same tag. Do not publish again.
 - **Afterwards, verify:** `npm view langflow-mcp-server@X version gitHead dist.attestations.provenance.predicateType`, then `dist-tags.latest`, the GitHub Release and CI on `master`.
 - **API watch:** `.github/workflows/langflow-api-watch.yml` runs every Monday. It compares the README target with Langflow's latest release only, and opens one issue for that release (never twice) with the workflow `GITHUB_TOKEN`. A release published and superseded between two runs is not announced.
-- **Codex:** `AGENTS.md` serves Codex sessions. Keep its release facts in line with this file.
+- **Codex:** `AGENTS.md` points Codex sessions to this file and repeats only four rules; change the rules here.
 
 ## Approvals
 
