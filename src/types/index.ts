@@ -1120,6 +1120,8 @@ export interface PolicyBundleRead {
   blocked_model_keys: string[];
   approved_integration_provider_ids: string[];
   blocked_integration_action_keys: string[];
+  /** Langflow 1.14+: null allows every trigger kind, an empty list blocks all. */
+  approved_trigger_kinds?: string[] | null;
   content_hash: string;
   created_at: string | null;
   created_by: string | null;
@@ -1136,6 +1138,8 @@ export interface PolicyBundleWrite {
   blocked_model_keys: string[];
   approved_integration_provider_ids: string[];
   blocked_integration_action_keys: string[];
+  /** Omit to keep the current value; null allows every trigger kind, an empty list blocks all. */
+  approved_trigger_kinds?: string[] | null;
   reason?: string | null;
 }
 

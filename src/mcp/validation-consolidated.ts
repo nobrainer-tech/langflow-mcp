@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { triggerKindsSchema } from './validation';
 
 // Shared validators
 const uuidSchema = (name: string) => z.string().uuid(`Invalid ${name} format`);
@@ -898,6 +899,7 @@ export const GovernanceToolSchema = z.discriminatedUnion('action', [
     blocked_model_keys: governancePolicyKeys,
     approved_integration_provider_ids: z.array(governanceIntegrationProviderId).max(1000),
     blocked_integration_action_keys: governanceIntegrationActionKeys,
+    approved_trigger_kinds: triggerKindsSchema.optional(),
     reason: governancePolicyReason
   }),
   z.object({

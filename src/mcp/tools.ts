@@ -3479,7 +3479,7 @@ Related Tools:
   },
   {
     name: 'run_workflow',
-    description: 'Run a Langflow 1.12.x v2 workflow with sync, stream, or background mode.',
+    description: 'Run a Langflow v2 workflow with sync, stream, or background mode. A flow that waits for a human decision needs background mode; continue it with resume_workflow.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -3493,7 +3493,7 @@ Related Tools:
         },
         data: { type: ['object', 'null'], description: 'Optional live-canvas flow data override' },
         files: { type: ['array', 'null'], items: { type: 'string' }, description: 'Pre-uploaded file paths' },
-        globals: { type: 'object', description: 'Request-level global variables' },
+        globals: { type: 'object', description: 'Request-level global variables for sync mode; Langflow 1.14 rejects them in stream and background mode' },
         idempotency_key: { type: ['string', 'null'], description: 'Deduplication key for background submits' },
         output_ids: { type: ['array', 'null'], items: { type: 'string' }, description: 'Output component IDs for sync mode' },
         session_id: { type: ['string', 'null'], description: 'Optional session ID' },
@@ -4493,7 +4493,7 @@ Related Tools:
   },
   {
     name: 'replace_policy_bundle',
-    description: 'Atomically replace the complete provider, catalog, model and integration policy bundle using an expected revision (Langflow 1.13). Read the current bundle and supply every list; empty lists explicitly clear that policy.',
+    description: 'Atomically replace the complete provider, catalog, model and integration policy bundle using an expected revision (Langflow 1.13+). Read the current bundle and supply every list; empty lists explicitly clear that policy. Only approved_trigger_kinds may be omitted, which keeps its current value.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -4504,6 +4504,7 @@ Related Tools:
         blocked_model_keys: { type: 'array', items: { type: 'string' } },
         approved_integration_provider_ids: { type: 'array', items: { type: 'string' } },
         blocked_integration_action_keys: { type: 'array', items: { type: 'string' }, description: 'Action policy keys from loaded integration capabilities, in integrations.<provider_id>.<action> format' },
+        approved_trigger_kinds: { type: ['array', 'null'], items: { type: 'string' }, description: 'Trigger kinds that may run, for example schedule or webhook (Langflow 1.14+). Omit it to keep the current value; null allows every kind and [] blocks all.' },
         reason: { type: ['string', 'null'], description: 'Optional change reason, max 1024 characters' }
       },
       required: ['expected_revision', 'approved_provider_ids', 'blocked_component_keys', 'blocked_template_keys',

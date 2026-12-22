@@ -939,7 +939,7 @@ Examples:
         },
         data: { type: ['object', 'null'], description: 'Live-canvas data override - for run' },
         files: { type: ['array', 'null'], items: { type: 'string' }, description: 'Pre-uploaded file paths - for run, run_public' },
-        globals: { type: 'object', description: 'Request-level global variables - for run' },
+        globals: { type: 'object', description: 'Request-level global variables - for run in sync mode; Langflow 1.14 rejects them in stream and background mode' },
         idempotency_key: { type: ['string', 'null'], description: 'Background deduplication key - for run' },
         output_ids: { type: ['array', 'null'], items: { type: 'string' }, description: 'Sync output component IDs - for run' },
         session_id: { type: ['string', 'null'], description: 'Session ID - for run, run_public' },
@@ -1320,7 +1320,7 @@ Examples:
   },
   {
     name: 'governance',
-    description: `Manage Langflow 1.13 governance policies (superuser-only endpoints).
+    description: `Manage Langflow governance policies (superuser-only endpoints).
 
 Actions:
 - get_model_provider_policy / replace_model_provider_policy
@@ -1333,7 +1333,8 @@ Actions:
 Policy replacements are complete-set operations. Read the current revision before
 using replace or rollback so optimistic concurrency conflicts are visible.
 replace_policy_bundle requires all six policy lists, including models and integrations;
-empty lists explicitly clear those policies.`,
+empty lists explicitly clear those policies. approved_trigger_kinds is optional: omitting it
+keeps the current value.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -1359,6 +1360,7 @@ empty lists explicitly clear those policies.`,
         blocked_model_keys: { type: 'array', items: { type: 'string' } },
         approved_integration_provider_ids: { type: 'array', items: { type: 'string' } },
         blocked_integration_action_keys: { type: 'array', items: { type: 'string' }, description: 'Action policy keys from loaded integration capabilities, in integrations.<provider_id>.<action> format' },
+        approved_trigger_kinds: { type: ['array', 'null'], items: { type: 'string' }, description: 'Trigger kinds that may run, for example schedule or webhook (Langflow 1.14+). Omit it to keep the current value; null allows every kind and [] blocks all.' },
         reason: { type: ['string', 'null'], description: 'Optional policy change reason' },
         revision: { type: 'number', description: 'Target revision - for rollback' },
         before_revision: { type: ['number', 'null'], description: 'History cursor' }

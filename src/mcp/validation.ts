@@ -1585,6 +1585,10 @@ const integrationActionKeysSchema = z.array(
   z.string().trim().max(255).regex(/^integrations\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+$/i)
 ).max(1000);
 
+export const triggerKindsSchema = z.array(
+  z.string().trim().max(64).regex(/^[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9][a-z0-9_-]*)*$/i)
+).max(1000).nullable();
+
 export const GetPolicyBundleSchema = z.object({}).strict();
 export const ReplacePolicyBundleSchema = z.object({
   expected_revision: z.number().int().min(1),
@@ -1594,6 +1598,7 @@ export const ReplacePolicyBundleSchema = z.object({
   blocked_model_keys: catalogPolicyKeysSchema,
   approved_integration_provider_ids: integrationProviderIdsSchema,
   blocked_integration_action_keys: integrationActionKeysSchema,
+  approved_trigger_kinds: triggerKindsSchema.optional(),
   reason: policyBundleReasonSchema
 }).strict();
 export const ListPolicyBundleHistorySchema = z.object({
