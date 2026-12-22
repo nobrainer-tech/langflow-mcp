@@ -12,7 +12,8 @@ export const FlowToolSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('list'),
     ...paginationSchema,
-    folder_id: uuidSchema('folder ID').optional()
+    folder_id: uuidSchema('folder ID').optional(),
+    full: z.boolean().optional()
   }),
   z.object({
     action: z.literal('get'),
@@ -64,8 +65,8 @@ export const FlowToolSchema = z.discriminatedUnion('action', [
     action: z.literal('get_public'),
     flow_id: uuidSchema('flow ID')
   }),
-  z.object({ action: z.literal('get_examples') }),
-  z.object({ action: z.literal('get_starters') }),
+  z.object({ action: z.literal('get_examples'), name: z.string().min(1).optional(), full: z.boolean().optional() }),
+  z.object({ action: z.literal('get_starters'), name: z.string().min(1).optional(), full: z.boolean().optional() }),
   z.object({
     action: z.literal('replace'),
     flow_id: uuidSchema('flow ID'),
@@ -637,7 +638,7 @@ export const AuthToolSchema = z.discriminatedUnion('action', [
 
 // Store tool schema
 export const StoreToolSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('list_components') }),
+  z.object({ action: z.literal('list_components'), full: z.boolean().optional() }),
   z.object({
     action: z.literal('create_custom'),
     name: z.string().min(1),

@@ -480,7 +480,7 @@ export class LangflowClient {
 
   async createVariable(variable: VariableCreate): Promise<VariableRead> {
     try {
-      const response = await this.client.post<VariableRead>('/variables/', variable);
+      const response = await this.client.post<VariableRead>('/variables/', { ...variable, default_fields: variable.default_fields ?? [] });
       return response.data;
     } catch (error) {
       throw this.handleError(error, 'Failed to create variable');
@@ -489,7 +489,7 @@ export class LangflowClient {
 
   async updateVariable(variableId: string, updates: VariableUpdate): Promise<VariableRead> {
     try {
-      const response = await this.client.patch<VariableRead>(`/variables/${encodeURIComponent(variableId)}`, updates);
+      const response = await this.client.patch<VariableRead>(`/variables/${encodeURIComponent(variableId)}`, { ...updates, id: variableId });
       return response.data;
     } catch (error) {
       throw this.handleError(error, `Failed to update variable ${variableId}`);

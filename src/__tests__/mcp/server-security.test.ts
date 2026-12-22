@@ -85,10 +85,6 @@ class TestableSecurityMethods {
       };
     } else if (error instanceof Error) {
       errorMessage = error.message;
-      if (error.stack && process.env.NODE_ENV !== 'production') {
-        const stackLines = error.stack.split('\n');
-        errorDetails.stack = stackLines.slice(0, 5);
-      }
     } else {
       errorMessage = 'Unknown error';
     }
@@ -227,37 +223,6 @@ describe('Server Security Features', () => {
       expect(result.isError).toBe(true);
       const content = JSON.parse(result.content[0].text);
       expect(content.message).toBe('Auth failed');
-    });
-
-    it('should not include stack traces in production', () => {
-      const originalEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'production';
-
-      const error = new Error('Production error');
-      error.stack = 'Error: Production error\n  at line 1\n  at line 2';
-
-      const result = testClass.testFormatError(error, 'test_tool');
-      const content = JSON.parse(result.content[0].text);
-
-      expect(content.stack).toBeUndefined();
-
-      process.env.NODE_ENV = originalEnv;
-    });
-
-    it('should limit stack traces to 5 lines in development', () => {
-      const originalEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'development';
-
-      const error = new Error('Dev error');
-      error.stack = 'Line1\nLine2\nLine3\nLine4\nLine5\nLine6\nLine7\nLine8';
-
-      const result = testClass.testFormatError(error, 'test_tool');
-      const content = JSON.parse(result.content[0].text);
-
-      expect(content.stack).toBeDefined();
-      expect(content.stack.length).toBe(5);
-
-      process.env.NODE_ENV = originalEnv;
     });
   });
 

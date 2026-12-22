@@ -8,7 +8,7 @@ export const consolidatedTools: ToolDefinition[] = [
     description: `Manage Langflow workflows - create, read, update, delete, and organize flows.
 
 Actions:
-- list: List all flows with optional pagination and folder filter
+- list: List flows (id, name, description, folder) with optional pagination and folder filter; use get for the content of one
 - get: Get a specific flow by ID
 - create: Create a new flow
 - update: Update an existing flow
@@ -18,8 +18,8 @@ Actions:
 - download: Download flows as JSON
 - upload: Upload a flow from JSON
 - get_public: Get a publicly shared flow
-- get_examples: Get basic flow examples
-- get_starters: List starter project templates
+- get_examples: List example flows; pass name and full: true for the content of one
+- get_starters: List starter project templates; pass name and full: true for the content of one
 - replace: Replace (PUT) an entire flow by ID
 - expand: Expand bundled/expandable flows
 - note_translations: Get localized note-node translations for a flow (Langflow 1.10.0)
@@ -42,7 +42,8 @@ Examples:
         },
         flow_id: { type: 'string', description: 'Flow ID (UUID) - required for get, update, delete, get_public, replace, note_translations' },
         flow_ids: { type: 'array', items: { type: 'string' }, description: 'Array of flow IDs - for delete_many, download' },
-        name: { type: 'string', description: 'Flow name - for create, update, replace' },
+        name: { type: 'string', description: 'Flow name - for create, update, replace; exact template name - for get_examples, get_starters' },
+        full: { type: 'boolean', description: 'Return full content instead of the short list - for list, get_examples, get_starters (default: false)' },
         description: { type: 'string', description: 'Flow description - for create, update, replace' },
         data: { type: 'object', description: 'Flow data/structure - for create, update, replace' },
         folder_id: { type: 'string', description: 'Folder ID - for list, create, update, replace' },
@@ -548,7 +549,7 @@ Examples:
     description: `Interact with the Langflow component store and custom components.
 
 Actions:
-- list_components: List available components
+- list_components: List component names by category; full: true adds display names and descriptions
 - create_custom: Create custom component
 - check: Check store availability
 - check_key: Validate store API key
@@ -573,6 +574,7 @@ Examples:
           description: 'Store action'
         },
         component_id: { type: 'string', description: 'Component ID - for get_store, like' },
+        full: { type: 'boolean', description: 'Return display names and descriptions - for list_components (default: false)' },
         name: { type: 'string', description: 'Component name - for create_custom, create_store' },
         code: { type: 'string', description: 'Python code - for create_custom, update_custom' },
         api_key: { type: 'string', description: 'Store API key - for check_key' },
