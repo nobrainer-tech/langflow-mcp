@@ -25,7 +25,6 @@ Development needs Node.js 22.12 or newer in the 22.x line, or 24.x (Vitest needs
 
 ```bash
 npm ci
-npm run dev:http                                # local HTTP server with reload
 npm run build                                   # needed before the smoke test
 npm run typecheck
 npx vitest run                                  # all tests; add a path for one file
@@ -33,6 +32,7 @@ node scripts/smoke-package.mjs                  # installs the packed release; b
 node --test scripts/publish-release.node-test.mjs
 npm audit
 node .github/scripts/check-langflow-release.mjs # supported and latest Langflow
+npm run dev:http                                # local HTTP server with reload; keeps running
 ```
 
 ## Traps
