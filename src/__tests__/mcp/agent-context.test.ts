@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LangflowMCPServer } from '../../mcp/server';
 import { LangflowMCPServerConsolidated } from '../../mcp/server-consolidated';
+import { listComponentsShort } from '../../mcp/summaries';
 
 const LIMIT = 50_000;
 const FOLDER = '00000000-0000-4000-8000-0000000000bb';
@@ -124,6 +125,16 @@ describe.each(SERVERS)('%s tools', (_mode, McpServer, tool) => {
     ]);
   });
 
+  it('keeps the value of a variable out of the log when the call fails', async () => {
+    await new Promise(resolve => http.close(resolve));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await call(tool.createVariable({ name: 'V1', value: 'fixture-secret' }));
+    await call(tool.updateVariable({ variable_id: VARIABLE, value: 'fixture-secret' }));
+    const logged = log.mock.calls.flat().map(String).join('\n');
+    expect(logged).toContain('REDACTED');
+    expect(logged).not.toContain('fixture-secret');
+  });
+
   it('answers an error without a stack trace and keeps the stack in the log', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     await new Promise(resolve => http.close(resolve));
@@ -134,4 +145,9 @@ describe.each(SERVERS)('%s tools', (_mode, McpServer, tool) => {
     expect(text).not.toMatch(/server(-consolidated)?\.(ts|js):\d+/);
     expect(log.mock.calls.flat().map(String).join('\n')).toMatch(/server(-consolidated)?\.(ts|js):\d+/);
   });
+});
+
+it('groups a category named like an inherited object property', () => {
+  const short = listComponentsShort([{ name: 'A', type: 'constructor' }] as any);
+  expect(JSON.parse(JSON.stringify(short))).toEqual({ count: 1, components: { constructor: ['A'] } });
 });

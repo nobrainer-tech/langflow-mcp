@@ -352,7 +352,7 @@ export class LangflowMCPServer {
       'bearer', 'session', 'session_id', 'cookie',
       'private_key', 'secret', 'credentials', 'api-key',
       'file_content', 'file', 'content', 'payload', 'data', 'auth_settings', 'input_value', 'instruction',
-      'body', 'headers', 'query', 'files', 'content_base64'
+      'body', 'headers', 'query', 'files', 'content_base64', 'value'
     ]);
 
     // Prevent infinite recursion

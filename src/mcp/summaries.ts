@@ -44,7 +44,7 @@ export async function listFlows(client: Pick<LangflowClient, 'listFlows'>, listi
 
 /** Component names grouped by category. */
 export function listComponentsShort(components: ComponentInfo[]): { count: number; components: Record<string, string[]> } {
-  const groups: Record<string, string[]> = {};
+  const groups: Record<string, string[]> = Object.create(null);
   for (const { name, type } of components) (groups[type] ??= []).push(name);
   return { count: components.length, components: groups };
 }
