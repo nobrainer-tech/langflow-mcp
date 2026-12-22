@@ -1033,7 +1033,7 @@ describe('LangflowClient', () => {
       const result = await client.updateVariable(variableId, updates);
 
       expect(result).toEqual(updatedVariable);
-      expect(mock.history.patch[0].data).toBe(JSON.stringify(updates));
+      expect(mock.history.patch[0].data).toBe(JSON.stringify({ ...updates, id: variableId }));
     });
 
     it('should update multiple fields', async () => {

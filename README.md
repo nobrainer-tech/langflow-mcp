@@ -376,7 +376,7 @@ Once connected, an MCP client can use:
 
 ### Flow Management (13 tools)
 - **`create_flow`** - Create a new Langflow flow
-- **`list_flows`** - List all flows with pagination and filtering
+- **`list_flows`** - List flows (id, name, description, folder) with pagination and filtering; `full: true` adds their content
 - **`get_flow`** - Get details of a specific flow by ID
 - **`update_flow`** - Update an existing flow
 - **`delete_flow`** - Delete a single flow
@@ -385,7 +385,7 @@ Once connected, an MCP client can use:
 - **`expand_flows`** - Expand flows with embedded component data
 - **`upload_flow`** - Upload a flow from JSON data
 - **`download_flows`** - Download multiple flows as JSON export
-- **`get_basic_examples`** - Get pre-built example flows
+- **`get_basic_examples`** - List pre-built example flows; `name` with `full: true` returns one with its content
 - **`batch_create_flows`** - Create multiple flows in one operation
 - **`get_public_flow`** - Get a public flow without authentication
 
@@ -495,7 +495,7 @@ Once connected, an MCP client can use:
 - **`batch_delete_files_v2`** - Delete multiple v2 files
 
 ### Component Discovery & Custom Components (3 tools)
-- **`list_components`** - List all available Langflow components
+- **`list_components`** - List component names by category; `full: true` adds display names and descriptions
 - **`create_custom_component`** - Create a new custom component
 - **`update_custom_component`** - Update an existing custom component
 
@@ -593,7 +593,7 @@ Once connected, an MCP client can use:
 - **`get_mcp_project_composer_url`** - Get the MCP composer URL for a project
 
 ### Starter & Templates (1 tool)
-- **`list_starter_projects`** - List available starter templates
+- **`list_starter_projects`** - List starter templates; `name` with `full: true` returns one with its content
 
 ### Profile & Media (2 tools)
 - **`list_profile_pictures`** - List available profile pictures
