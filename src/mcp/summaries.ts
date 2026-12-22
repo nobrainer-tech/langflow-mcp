@@ -1,3 +1,4 @@
+import type { LangflowClient } from '../services/langflow-client';
 import type { ComponentInfo, ListFlowsParams } from '../types';
 
 /**
@@ -19,17 +20,25 @@ function shortFlow(flow: Listed): Listed {
   return short;
 }
 
-/** The query for a listing tool. Langflow ignores page and size unless get_all is false. */
-export function flowsQuery({ full, ...query }: ListFlowsParams & { full?: boolean }): ListFlowsParams {
-  const paged = query.page !== undefined || query.size !== undefined;
-  return { ...(paged ? { get_all: false } : {}), ...query, ...(full ? {} : { header_flows: true }) };
-}
+/** Flows, examples or starter projects without their content. */
+export const listFlowsShort = (flows: Listed[]): Listed[] => flows.map(shortFlow);
 
-/** Flows, examples or starter projects without their content; a page keeps its total and page numbers. */
-export function listFlowsShort(result: unknown): unknown {
-  if (Array.isArray(result)) return result.map(shortFlow);
-  const page = result as Listed | null;
-  return page && Array.isArray(page.items) ? { ...page, items: page.items.map(shortFlow) } : result;
+type FlowListing = ListFlowsParams & { full?: boolean };
+
+/**
+ * Langflow cannot be asked for a correct page: with get_all it ignores folder_id, and without it and
+ * without a folder it pages the default folder only. So the tool reads the headers and does both itself.
+ */
+export async function listFlows(client: Pick<LangflowClient, 'listFlows'>, listing: FlowListing): Promise<unknown> {
+  const { full, page, size, folder_id, get_all, ...query } = listing;
+  const all: Listed[] = await client.listFlows(full ? query : { ...query, header_flows: true });
+  if (!Array.isArray(all)) return all;
+  const flows = folder_id === undefined ? all : all.filter(flow => flow.folder_id === folder_id);
+  const shown = (part: Listed[]) => (full ? part : listFlowsShort(part));
+  const paged = get_all === false || (get_all === undefined && (page !== undefined || size !== undefined));
+  if (!paged) return shown(flows);
+  const [at, per] = [page ?? 1, size ?? 50];
+  return { items: shown(flows.slice((at - 1) * per, at * per)), total: flows.length, page: at, size: per, pages: Math.ceil(flows.length / per) };
 }
 
 /** Component names grouped by category. */

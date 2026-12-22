@@ -4,9 +4,10 @@ import { LangflowMCPServer } from '../../mcp/server';
 import { LangflowMCPServerConsolidated } from '../../mcp/server-consolidated';
 
 const LIMIT = 50_000;
+const FOLDER = '00000000-0000-4000-8000-0000000000bb';
 const flow = (n: number) => ({
   id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, name: `Flow ${n}`, description: 'd'.repeat(5_000),
-  folder_id: null, user_id: 'u', data: { nodes: Array.from({ length: 200 }, () => ({ code: 'x'.repeat(1_000) })) }
+  folder_id: n % 3 ? FOLDER : null, user_id: 'u', data: { nodes: Array.from({ length: 200 }, () => ({ code: 'x'.repeat(1_000) })) }
 });
 const FLOWS = Array.from({ length: 30 }, (_, n) => flow(n));
 const COMPONENTS = Object.fromEntries(Array.from({ length: 40 }, (_, c) => [`category_${c}`,
@@ -43,7 +44,8 @@ describe.each(SERVERS)('%s tools', (_mode, McpServer, tool) => {
         const query = Object.fromEntries(url.searchParams);
         requests.push({ method: request.method!, path: url.pathname, query, body: raw ? JSON.parse(raw) : undefined });
         const answers: Record<string, unknown> = {
-          '/api/v1/flows/': query.get_all === 'false' ? { items: FLOWS.slice(0, 5), total: 30, page: 1, size: 5, pages: 6 } : FLOWS,
+          // As Langflow 1.14.1: a page without a folder covers the default folder only, here an empty one.
+          '/api/v1/flows/': query.get_all === 'false' ? { items: [], total: 0, page: 1, size: 5, pages: 0 } : FLOWS,
           '/api/v1/flows/basic_examples/': FLOWS, '/api/v1/starter-projects/': FLOWS, '/api/v1/all': COMPONENTS
         };
         response.setHeader('Content-Type', 'application/json');
@@ -76,12 +78,18 @@ describe.each(SERVERS)('%s tools', (_mode, McpServer, tool) => {
     expect(json[0].data).toBeUndefined();
   });
 
-  it('pages when page or size is given and keeps the page numbers', async () => {
-    const { text, json } = await call(tool.flows({ page: 1, size: 5 }));
-    expect(requests[0].query).toMatchObject({ get_all: 'false', page: '1', size: '5' });
-    expect(json).toMatchObject({ total: 30, page: 1, pages: 6 });
-    expect(json.items).toHaveLength(5);
+  it('pages over the flows of every folder', async () => {
+    const { text, json } = await call(tool.flows({ page: 6, size: 5 }));
+    expect(json).toMatchObject({ total: 30, page: 6, size: 5, pages: 6 });
+    expect(json.items.map((item: any) => item.name)).toEqual(['Flow 25', 'Flow 26', 'Flow 27', 'Flow 28', 'Flow 29']);
     expect(text).not.toContain('nodes');
+  });
+
+  it('keeps only the flows of the given folder, in one list or in pages', async () => {
+    expect((await call(tool.flows({ folder_id: FOLDER }))).json).toHaveLength(20);
+    const { json } = await call(tool.flows({ folder_id: FOLDER, page: 2, size: 15 }));
+    expect(json).toMatchObject({ total: 20, pages: 2 });
+    expect(json.items).toHaveLength(5);
   });
 
   it('returns the content on request', async () => {

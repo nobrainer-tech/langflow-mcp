@@ -13,7 +13,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { ZodError } from 'zod';
 import { getAvailableTools } from './tools';
-import { byName, flowsQuery, listComponentsShort, listFlowsShort } from './summaries';
+import { byName, listComponentsShort, listFlows, listFlowsShort } from './summaries';
 import { logger } from '../utils/logger';
 import { DEFAULT_LANGFLOW_TIMEOUT_MS, resolveLangflowTimeout } from '../utils/timeout';
 import { LangflowClient } from '../services/langflow-client';
@@ -563,8 +563,7 @@ export class LangflowMCPServer {
 
           case 'list_flows': {
             const validated = ListFlowsSchema.parse(args);
-            const flows = await this.client.listFlows(flowsQuery(validated));
-            return this.formatSuccessResponse(validated.full ? flows : listFlowsShort(flows));
+            return this.formatSuccessResponse(await listFlows(this.client, validated));
           }
 
           case 'get_flow': {
