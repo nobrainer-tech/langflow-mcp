@@ -904,7 +904,7 @@ Examples:
     description: `Run and manage v2 workflows.
 
 Actions:
-- run: Run a workflow
+- run: Run a workflow; a flow that waits for a human decision needs mode background, then resume
 - get_result: Get a workflow result (optionally by job_id)
 - stop: Stop a running workflow
 - pending: List pending human-in-the-loop requests for a required flow_id (Langflow 1.11.x)
@@ -1360,7 +1360,7 @@ keeps the current value.`,
         blocked_model_keys: { type: 'array', items: { type: 'string' } },
         approved_integration_provider_ids: { type: 'array', items: { type: 'string' } },
         blocked_integration_action_keys: { type: 'array', items: { type: 'string' }, description: 'Action policy keys from loaded integration capabilities, in integrations.<provider_id>.<action> format' },
-        approved_trigger_kinds: { type: ['array', 'null'], items: { type: 'string' }, description: 'Trigger kinds that may run, for example schedule or webhook (Langflow 1.14+). Omit it to keep the current value; null allows every kind and [] blocks all.' },
+        approved_trigger_kinds: { type: ['array', 'null'], items: { type: 'string' }, description: 'Trigger kinds that may run, for example schedule or inbound_webhook (Langflow 1.14+). Omit it to keep the current value; null allows every kind and [] blocks all.' },
         reason: { type: ['string', 'null'], description: 'Optional policy change reason' },
         revision: { type: 'number', description: 'Target revision - for rollback' },
         before_revision: { type: ['number', 'null'], description: 'History cursor' }

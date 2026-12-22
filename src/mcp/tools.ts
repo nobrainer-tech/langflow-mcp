@@ -4504,7 +4504,7 @@ Related Tools:
         blocked_model_keys: { type: 'array', items: { type: 'string' } },
         approved_integration_provider_ids: { type: 'array', items: { type: 'string' } },
         blocked_integration_action_keys: { type: 'array', items: { type: 'string' }, description: 'Action policy keys from loaded integration capabilities, in integrations.<provider_id>.<action> format' },
-        approved_trigger_kinds: { type: ['array', 'null'], items: { type: 'string' }, description: 'Trigger kinds that may run, for example schedule or webhook (Langflow 1.14+). Omit it to keep the current value; null allows every kind and [] blocks all.' },
+        approved_trigger_kinds: { type: ['array', 'null'], items: { type: 'string' }, description: 'Trigger kinds that may run, for example schedule or inbound_webhook (Langflow 1.14+). Omit it to keep the current value; null allows every kind and [] blocks all.' },
         reason: { type: ['string', 'null'], description: 'Optional change reason, max 1024 characters' }
       },
       required: ['expected_revision', 'approved_provider_ids', 'blocked_component_keys', 'blocked_template_keys',
