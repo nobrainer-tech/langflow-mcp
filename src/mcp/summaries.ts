@@ -33,7 +33,8 @@ export async function listFlows(client: Pick<LangflowClient, 'listFlows'>, listi
   const { full, page, size, folder_id, get_all, ...query } = listing;
   const all: Listed[] = await client.listFlows(full ? query : { ...query, header_flows: true });
   if (!Array.isArray(all)) return all;
-  const flows = folder_id === undefined ? all : all.filter(flow => flow.folder_id === folder_id);
+  const folder = folder_id?.toLowerCase();
+  const flows = folder === undefined ? all : all.filter(flow => flow.folder_id?.toLowerCase() === folder);
   const shown = (part: Listed[]) => (full ? part : listFlowsShort(part));
   const paged = get_all === false || (get_all === undefined && (page !== undefined || size !== undefined));
   if (!paged) return shown(flows);

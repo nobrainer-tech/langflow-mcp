@@ -86,7 +86,7 @@ describe.each(SERVERS)('%s tools', (_mode, McpServer, tool) => {
   });
 
   it('keeps only the flows of the given folder, in one list or in pages', async () => {
-    expect((await call(tool.flows({ folder_id: FOLDER }))).json).toHaveLength(20);
+    expect((await call(tool.flows({ folder_id: FOLDER.toUpperCase() }))).json).toHaveLength(20);
     const { json } = await call(tool.flows({ folder_id: FOLDER, page: 2, size: 15 }));
     expect(json).toMatchObject({ total: 20, pages: 2 });
     expect(json.items).toHaveLength(5);
