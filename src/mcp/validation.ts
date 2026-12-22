@@ -33,7 +33,8 @@ export const ListFlowsSchema = z.object({
   size: z.number().int().positive().max(100, 'Page size cannot exceed 100').optional(),
   folder_id: z.string().uuid('Invalid folder ID format').optional(),
   components_only: z.boolean().optional(),
-  get_all: z.boolean().optional()
+  get_all: z.boolean().optional(),
+  full: z.boolean().optional()
 }).strict();
 
 export const GetFlowSchema = z.object({
@@ -59,7 +60,7 @@ export const DeleteFlowsSchema = z.object({
   flow_ids: z.array(z.string().uuid('Invalid flow ID format')).min(1, 'At least one flow ID is required')
 }).strict();
 
-export const ListComponentsSchema = z.object({}).strict();
+export const ListComponentsSchema = z.object({ full: z.boolean().optional() }).strict();
 
 export const RunFlowSchema = z.object({
   flow_id_or_name: z.string().min(1, 'Flow ID or name is required'),
@@ -104,7 +105,10 @@ export const DownloadFlowsSchema = z.object({
   flow_ids: z.array(z.string().uuid('Invalid flow ID format')).min(1, 'At least one flow ID is required')
 }).strict();
 
-export const GetBasicExamplesSchema = z.object({}).strict();
+export const GetBasicExamplesSchema = z.object({
+  name: z.string().min(1).optional(),
+  full: z.boolean().optional()
+}).strict();
 
 export const ListFoldersSchema = z.object({
   page: z.number().int().positive().optional(),
@@ -522,7 +526,10 @@ export const UploadFolderSchema = z.object({
   file_name: FileNameSchema
 }).strict();
 
-export const ListStarterProjectsSchema = z.object({}).strict();
+export const ListStarterProjectsSchema = z.object({
+  name: z.string().min(1).optional(),
+  full: z.boolean().optional()
+}).strict();
 
 export const UploadKnowledgeBaseSchema = z.object({
   kb_name: z.string().min(1, 'Knowledge base name is required'),

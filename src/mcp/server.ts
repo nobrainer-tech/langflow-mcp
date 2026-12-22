@@ -13,6 +13,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { ZodError } from 'zod';
 import { getAvailableTools } from './tools';
+import { byName, flowsQuery, listComponentsShort, listFlowsShort } from './summaries';
 import { logger } from '../utils/logger';
 import { DEFAULT_LANGFLOW_TIMEOUT_MS, resolveLangflowTimeout } from '../utils/timeout';
 import { LangflowClient } from '../services/langflow-client';
@@ -420,11 +421,6 @@ export class LangflowMCPServer {
       };
     } else if (error instanceof Error) {
       errorMessage = error.message;
-      // Only include stack trace in non-production environments
-      if (error.stack && process.env.NODE_ENV !== 'production') {
-        const stackLines = error.stack.split('\n');
-        errorDetails.stack = stackLines.slice(0, 5); // Limit to 5 lines
-      }
     } else {
       errorMessage = 'Unknown error';
     }
@@ -567,8 +563,8 @@ export class LangflowMCPServer {
 
           case 'list_flows': {
             const validated = ListFlowsSchema.parse(args);
-            const flows = await this.client.listFlows(validated);
-            return this.formatSuccessResponse(flows);
+            const flows = await this.client.listFlows(flowsQuery(validated));
+            return this.formatSuccessResponse(validated.full ? flows : listFlowsShort(flows));
           }
 
           case 'get_flow': {
@@ -600,9 +596,9 @@ export class LangflowMCPServer {
           }
 
           case 'list_components': {
-            ListComponentsSchema.parse(args);
+            const { full } = ListComponentsSchema.parse(args);
             const components = await this.client.listComponents();
-            return this.formatSuccessResponse(components);
+            return this.formatSuccessResponse(full ? components : listComponentsShort(components));
           }
 
           case 'run_flow': {
@@ -639,9 +635,9 @@ export class LangflowMCPServer {
           }
 
           case 'get_basic_examples': {
-            GetBasicExamplesSchema.parse(args);
-            const examples = await this.client.getBasicExamples();
-            return this.formatSuccessResponse(examples);
+            const { full, name } = GetBasicExamplesSchema.parse(args);
+            const examples = byName(await this.client.getBasicExamples(), name);
+            return this.formatSuccessResponse(full ? examples : listFlowsShort(examples));
           }
 
           case 'list_folders': {
@@ -1210,9 +1206,9 @@ export class LangflowMCPServer {
           }
 
           case 'list_starter_projects': {
-            ListStarterProjectsSchema.parse(args);
-            const result = await this.client.listStarterProjects();
-            return this.formatSuccessResponse(result);
+            const { full, name } = ListStarterProjectsSchema.parse(args);
+            const starters = byName(await this.client.listStarterProjects(), name);
+            return this.formatSuccessResponse(full ? starters : listFlowsShort(starters));
           }
 
           case 'upload_knowledge_base': {

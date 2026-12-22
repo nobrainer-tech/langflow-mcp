@@ -80,6 +80,8 @@ export interface ListFlowsParams {
   folder_id?: string;
   components_only?: boolean;
   get_all?: boolean;
+  /** Ask Langflow for the flows without their content. */
+  header_flows?: boolean;
 }
 
 export interface DeleteFlowsRequest {

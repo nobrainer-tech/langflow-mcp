@@ -90,16 +90,16 @@ Parameters:
 - size (optional, number, default: 50, max: 100): Number of flows per page
 - folder_id (optional, UUID string): Filter flows within a specific folder
 - components_only (optional, boolean, default: false): Return only component flows (reusable flow components)
-- get_all (optional, boolean, default: true): Retrieve all flows ignoring pagination (use with caution for large datasets)
+- get_all (optional, boolean): Return every flow in one answer. Default: true, or false when page or size is given
+- full (optional, boolean, default: false): Return the full content of every flow; one flow alone can be hundreds of kilobytes, so prefer get_flow
 
-Returns: Array of FlowRead objects containing:
+Returns: Array of short entries (with page or size, a page object holding them in items):
 - id (UUID): Unique flow identifier
 - name (string): Flow display name
 - description (string): Flow purpose description
 - folder_id (UUID): Parent folder if organized
-- user_id (UUID): Owner user identifier
-- created_at, updated_at (ISO timestamps): Flow lifecycle dates
-- data (object): Flow configuration with nodes, edges, and component definitions
+- endpoint_name, is_component, updated_at: when Langflow sends them
+The nodes and edges (data) are left out. Read one flow with get_flow.
 
 Usage Examples:
 1. List recent flows (default): {}
@@ -108,11 +108,9 @@ Usage Examples:
 4. Get all component flows: { components_only: true, get_all: true }
 
 Best Practices:
-- Use pagination (page/size) for better performance instead of get_all
 - Filter by folder_id when working within organized projects
-- Keep page size <= 50 for optimal response times
+- Page through large instances with page and size
 - Cache folder_id values to reduce API calls
-- Use get_all sparingly, only when you need complete dataset
 
 Common Errors:
 - "Page size cannot exceed 100": Reduce size parameter to 100 or less
@@ -147,7 +145,11 @@ Related Tools:
         },
         get_all: {
           type: 'boolean',
-          description: 'Get all flows without pagination (default: true)'
+          description: 'Get all flows without pagination (default: true, or false when page or size is given)'
+        },
+        full: {
+          type: 'boolean',
+          description: 'Return the full content of every flow (default: false); prefer get_flow for one flow'
         }
       }
     },
@@ -393,10 +395,15 @@ Related Tools:
   },
   {
     name: 'list_components',
-    description: 'List all available Langflow components. Returns components with their types, names, and descriptions.',
+    description: 'List all available Langflow components. Returns component names grouped by category; set full to true for display names and descriptions.',
     inputSchema: {
       type: 'object',
-      properties: {}
+      properties: {
+        full: {
+          type: 'boolean',
+          description: 'Return every component with display name and description (default: false)'
+        }
+      }
     },
     annotations: {
       readOnlyHint: true,
@@ -604,10 +611,19 @@ Related Tools:
   },
   {
     name: 'get_basic_examples',
-    description: 'Get basic example flows. Returns a list of pre-built example flows for learning and templates.',
+    description: 'Get basic example flows. Returns names and descriptions of pre-built example flows; pass name and full: true for the content of one.',
     inputSchema: {
       type: 'object',
-      properties: {}
+      properties: {
+        name: {
+          type: 'string',
+          description: 'Exact name of one template (optional)'
+        },
+        full: {
+          type: 'boolean',
+          description: 'Return the full content (default: false). Combine it with name: all templates together are very large.'
+        }
+      }
     },
     annotations: {
       readOnlyHint: true,
@@ -2555,10 +2571,19 @@ Related Tools:
   },
   {
     name: 'list_starter_projects',
-    description: 'List available starter project templates. Returns array of pre-built project templates that can be used to quickly bootstrap new Langflow projects.',
+    description: 'List available starter project templates. Returns names and descriptions of templates for new Langflow projects; pass name and full: true for the content of one.',
     inputSchema: {
       type: 'object',
-      properties: {}
+      properties: {
+        name: {
+          type: 'string',
+          description: 'Exact name of one template (optional)'
+        },
+        full: {
+          type: 'boolean',
+          description: 'Return the full content (default: false). Combine it with name: all templates together are very large.'
+        }
+      }
     },
     annotations: {
       readOnlyHint: true,

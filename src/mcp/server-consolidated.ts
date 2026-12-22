@@ -12,6 +12,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { ZodError } from 'zod';
 import { consolidatedTools } from './tools-consolidated';
+import { byName, flowsQuery, listComponentsShort, listFlowsShort } from './summaries';
 import { logger } from '../utils/logger';
 import { DEFAULT_LANGFLOW_TIMEOUT_MS, resolveLangflowTimeout } from '../utils/timeout';
 import { LangflowClient } from '../services/langflow-client';
@@ -171,7 +172,7 @@ export class LangflowMCPServerConsolidated {
     const sanitized = args ? this.sanitizeSensitiveData(args) : undefined;
     // Sanitize error to avoid logging sensitive data from axios config/headers
     const safeError = error instanceof Error
-      ? { name: error.name, message: error.message }
+      ? { name: error.name, message: error.message, stack: error.stack }
       : { message: String(error) };
     logger.error(`Error executing tool ${toolName}:`, { args: sanitized, error: safeError });
 
@@ -188,9 +189,6 @@ export class LangflowMCPServerConsolidated {
       };
     } else if (error instanceof Error) {
       errorMessage = error.message;
-      if (error.stack && process.env.NODE_ENV !== 'production') {
-        errorDetails.stack = error.stack.split('\n').slice(0, 5);
-      }
     } else {
       errorMessage = 'Unknown error';
     }
@@ -381,8 +379,8 @@ export class LangflowMCPServerConsolidated {
     switch (validated.action) {
       case 'list': {
         const { action: _, ...params } = validated;
-        const flows = await this.client!.listFlows(params);
-        return this.formatSuccessResponse(flows);
+        const flows = await this.client!.listFlows(flowsQuery(params));
+        return this.formatSuccessResponse(params.full ? flows : listFlowsShort(flows));
       }
       case 'get': {
         const flow = await this.client!.getFlow(validated.flow_id);
@@ -423,12 +421,12 @@ export class LangflowMCPServerConsolidated {
         return this.formatSuccessResponse(result);
       }
       case 'get_examples': {
-        const examples = await this.client!.getBasicExamples();
-        return this.formatSuccessResponse(examples);
+        const examples = byName(await this.client!.getBasicExamples(), validated.name);
+        return this.formatSuccessResponse(validated.full ? examples : listFlowsShort(examples));
       }
       case 'get_starters': {
-        const starters = await this.client!.listStarterProjects();
-        return this.formatSuccessResponse(starters);
+        const starters = byName(await this.client!.listStarterProjects(), validated.name);
+        return this.formatSuccessResponse(validated.full ? starters : listFlowsShort(starters));
       }
       case 'replace': {
         const { action: _, flow_id, ...body } = validated;
@@ -958,7 +956,7 @@ export class LangflowMCPServerConsolidated {
     switch (validated.action) {
       case 'list_components': {
         const components = await this.client!.listComponents();
-        return this.formatSuccessResponse(components);
+        return this.formatSuccessResponse(validated.full ? components : listComponentsShort(components));
       }
       case 'create_custom': {
         const result = await this.client!.createCustomComponent({ name: validated.name, code: validated.code });
