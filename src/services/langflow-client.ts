@@ -199,8 +199,9 @@ export class LangflowClient {
   async requestApi(input: ApiRequestInput) {
     const parsed = apiRequestInput.parse(input);
     const path = decodeURIComponent(parsed.path).replace(/\/+$/, '');
-    if (parsed.method === 'PUT' && path === '/api/v1/policy-bundle') {
-      this.assertCompletePolicyBundle(parsed.body);
+    const policyBundle = /^\/api\/v([12])\/policy-bundle$/.exec(path);
+    if (parsed.method === 'PUT' && policyBundle) {
+      this.assertCompletePolicyBundle(parsed.body, policyBundle[1] === '2');
     }
     if (parsed.method === 'PATCH' && /^\/api\/v1\/users\/[^/]+\/reset-password$/.test(path)) {
       return this.resetUserPassword('', '');
@@ -2040,12 +2041,15 @@ export class LangflowClient {
     }
   }
 
-  private assertCompletePolicyBundle(body: unknown): void {
+  /** API v2 (Langflow 1.14+) writes "every integration allowed" as an explicit null instead of an empty list. */
+  private assertCompletePolicyBundle(body: unknown, v2 = false): void {
     const completeSets = [
       'approved_provider_ids', 'blocked_component_keys', 'blocked_template_keys',
       'blocked_model_keys', 'approved_integration_provider_ids', 'blocked_integration_action_keys'
     ] as const;
-    if (!body || typeof body !== 'object' || completeSets.some(field => !Array.isArray((body as Record<string, unknown>)[field]))) {
+    const isExplicit = (field: string, value: unknown) =>
+      Array.isArray(value) || (v2 && value === null && field === 'approved_integration_provider_ids');
+    if (!body || typeof body !== 'object' || completeSets.some(field => !isExplicit(field, (body as Record<string, unknown>)[field]))) {
       throw new Error('Policy replacement requires explicit arrays for every policy set; read the current bundle before replacing it.');
     }
   }
