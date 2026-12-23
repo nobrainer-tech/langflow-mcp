@@ -17,6 +17,7 @@ const policy = {
 describe('Langflow 1.14 policy bundle', () => {
   let client: LangflowClient;
   let mock: MockAdapter;
+  const putUrl = () => (client as any).client.getUri(mock.history.put[0]);
 
   beforeEach(() => {
     vi.stubEnv('LANGFLOW_BASE_URL', 'http://localhost:7860');
@@ -42,8 +43,9 @@ describe('Langflow 1.14 policy bundle', () => {
       }, {});
     };
 
-    it.each([[['schedule', 'slack.message']], [[]], [null]])('sends approved_trigger_kinds %j unchanged', async kinds => {
+    it.each([[['schedule', 'inbound_webhook', 'slack.message']], [[]], [null]])('sends approved_trigger_kinds %j unchanged', async kinds => {
       expect((await replace({ ...policy, approved_trigger_kinds: kinds })).isError).not.toBe(true);
+      expect(putUrl()).toBe('http://localhost:7860/api/v1/policy-bundle');
       expect(JSON.parse(mock.history.put[0].data)).toEqual({ ...policy, approved_trigger_kinds: kinds });
     });
 
@@ -66,6 +68,7 @@ describe('Langflow 1.14 policy bundle', () => {
     expect(mock.history.put).toHaveLength(0);
     await client.requestApi({ method: 'PUT', path, body: { ...policy, approved_integration_provider_ids: null } });
     expect(mock.history.put).toHaveLength(1);
+    expect(putUrl()).toBe('http://localhost:7860/api/v2/policy-bundle');
     await expect(client.requestApi({ method: 'PUT', path: '/api/v1/policy-bundle', body: { ...policy, approved_integration_provider_ids: null } }))
       .rejects.toThrow('explicit');
   });
