@@ -356,7 +356,7 @@ If you drive Langflow from Claude Code, Codex, Cursor or another coding agent, F
 
 Also from NoBrainer.Tech:
 
-- [AI Engineering & Orchestration](https://nobrainer.tech/paths/ai-engineering/?utm_source=github&utm_medium=readme&utm_campaign=langflow-mcp): a paid guide with a skill and hands-on labs for developers, covering an agent-built change from written requirement to passing CI.
+- [AI-Native Engineering Workflow](https://nobrainer.tech/workflows/engineering/?utm_source=github&utm_medium=readme&utm_campaign=langflow-mcp): 12 tests passed, and the ticket wasn't done. The first lesson shows how to catch that before your agent writes any code, free, in three minutes. The paid ebook and video course go from the ticket to a merge you can defend.
 - [Newsletter](https://nobrainer.tech/newsletter/?utm_source=github&utm_medium=readme&utm_campaign=langflow-mcp): practical AI workflows and worked examples, with clear ways to check the result.
 
 ## Available MCP Tools

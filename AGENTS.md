@@ -5,7 +5,7 @@
 ## Who it serves
 
 - **User:** a developer or team that runs Langflow and drives it from a coding agent. The server must work with the Langflow version they run, keep working when Langflow updates, and leave the agent's context free. The default discovery mode therefore shows only three tools.
-- **Commercial role:** the package is free and earns trust among AI engineers. The README section "From the makers" leads them to NoBrainer.Tech Flow and the paid AI Engineering path. Keep that section and its `utm_campaign=langflow-mcp` links, because that is how the traffic is measured.
+- **Commercial role:** the package is free and earns trust among AI engineers. The README section "From the makers" leads them to NoBrainer.Tech Flow and the paid AI-Native Engineering Workflow. Keep that section and its `utm_campaign=langflow-mcp` links, because that is how the traffic is measured.
 - **What comes first:** a broken install, a contract break, an outdated Langflow target or a credential leak goes before any new feature. Support for a new Langflow release within a day is what users notice most.
 - **README:** its first screen is the shop window. Give the result first and put proof next to each claim.
 
